@@ -73,7 +73,7 @@ const splashStyles = StyleSheet.create({
   },
 msgText: {
   textAlign: 'center',
-  color: '#000000',   // dark black color
+  color: '#ffffffff',   // dark black color
   fontSize: 20,       // slightly bigger
   fontWeight: '600',  // optional, makes text a bit bolder
   marginBottom: 10,
