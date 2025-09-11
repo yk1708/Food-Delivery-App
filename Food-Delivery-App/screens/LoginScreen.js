@@ -1,44 +1,82 @@
-import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  Image, 
-  StyleSheet, 
-  Animated, 
-  Dimensions, 
-  TextInput, 
-  TouchableOpacity, 
-  KeyboardAvoidingView, 
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Dimensions,
+  TextInput,
+  TouchableOpacity,
   TouchableWithoutFeedback,
   Keyboard,
+  findNodeHandle,
   Platform,
-  ScrollView
+  Alert,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import BreakerText from '../component/ui/breakerText';
 
 const device = Dimensions.get('window');
 
-export default function LoginScreen() {
+export default function LoginScreen({ navigation }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
 
+  // refs
+  const keyboardRef = useRef(null);
+  const phoneRef = useRef(null);
+  const passwordRef = useRef(null);
+  const lastFocusedRef = useRef(null);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", () => {
+      if (lastFocusedRef.current) {
+        scrollToInput(lastFocusedRef.current);
+      }
+    });
+
+    return () => {
+      showSub.remove();
+    };
+  }, []);
+
+  const scrollToInput = (inputRef) => {
+    try {
+      const node = findNodeHandle(inputRef.current);
+      if (node && keyboardRef.current?.scrollToFocusedInput) {
+        keyboardRef.current.scrollToFocusedInput(node);
+      }
+    } catch (e) {
+      console.log("scrollToFocusedInput failed", e);
+    }
+  };
+
+  const handleFocus = (ref) => {
+    lastFocusedRef.current = ref;
+    scrollToInput(ref);
+  };
+
   return (
-<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        bounces={false}
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <KeyboardAwareScrollView
+        ref={keyboardRef}
+        style={{ flex: 1, backgroundColor: '#F5F5F5' }}
+        contentContainerStyle={styles.scrollContainer}
+        extraScrollHeight={Platform.OS === 'ios' ? 80 : 100}
+        enableOnAndroid={true}
+        enableAutomaticScroll={true}
+        keyboardOpeningTime={0}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1 }}
+        resetScrollToCoords={{ x: 0, y: 0 }}
       >
         <View style={loginStyles.container}>
-          <Image 
-            source={require('../assets/images/login.png')} 
-            style={loginStyles.cover} 
+          {/* Top Cover Image */}
+          <Image
+            source={require('../assets/images/login.png')}
+            style={loginStyles.cover}
           />
 
+          {/* White bottom container */}
           <View style={loginStyles.bottomContainer}>
             <Text style={loginStyles.title}>
               India's #1 Food Delivery and Dining App
@@ -52,42 +90,88 @@ export default function LoginScreen() {
               <View style={loginStyles.phoneInputWrapper}>
                 <Text style={loginStyles.countryCode}>+91</Text>
                 <TextInput
+                  ref={phoneRef}
                   style={loginStyles.input}
                   placeholder="Enter your number"
                   keyboardType="phone-pad"
                   value={phone}
                   onChangeText={setPhone}
+                  returnKeyType="next"
+                  onFocus={() => handleFocus(phoneRef)}
+                  onSubmitEditing={() => {
+                    passwordRef.current?.focus();
+                    handleFocus(passwordRef);
+                  }}
+                  blurOnSubmit={false}
                 />
               </View>
 
               {/* Password Input */}
-              <TextInput
-                style={loginStyles.passwordInput}
-                placeholder="Password"
-                secureTextEntry
-                value={password}
-                onChangeText={setPassword}
-              />
+{/* Password Input */}
+<TextInput
+  ref={passwordRef}
+  style={loginStyles.passwordInput}
+  placeholder="Password"
+  secureTextEntry
+  keyboardType="numeric"
+  value={password}
+  onChangeText={setPassword}
+  returnKeyType="done"
+  onFocus={() => handleFocus(passwordRef)}
+  onSubmitEditing={Keyboard.dismiss}
+/>
             </View>
+
+<TouchableOpacity
+  style={loginStyles.continueButton}
+  onPress={() => {
+    if (!/^\d{10}$/.test(phone)) {
+      Alert.alert("Invalid Number", "Please enter a valid 10-digit phone number.");
+      return;
+    }
+    if (!/^\d{8,}$/.test(password)) {
+      Alert.alert("Invalid Password", "Password must be at least 8 digits long.");
+      return;
+    }
+    // ✅ If valid → navigate
+    navigation.replace("MainApp");
+  }}
+>
+  <Text style={loginStyles.continueText}>Continue</Text>
+</TouchableOpacity>
+
+
 
             {/* Social Login Buttons */}
-            <View style={loginStyles.socialContainer}>
-              <TouchableOpacity style={loginStyles.socialButton}>
-                <Image 
-                  source={require('../assets/icons/google.png')} 
-                  style={loginStyles.socialLogo} 
-                />
-                <Text style={loginStyles.socialText}>Continue with Google</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-    </TouchableWithoutFeedback>
+<View style={loginStyles.socialContainer}>
+  <TouchableOpacity style={loginStyles.socialButton}>
+    <Image
+      source={require('../assets/icons/google.png')}
+      style={loginStyles.socialLogo}
+    />
+    <Text style={loginStyles.socialText}>Continue with Google</Text>
+  </TouchableOpacity>
+</View>
 
+          </View>
+
+          {/* Fills remaining space with white */}
+          <View style={styles.flexibleWhite} />
+        </View>
+      </KeyboardAwareScrollView>
+    </TouchableWithoutFeedback>
   );
 }
+
+const styles = StyleSheet.create({
+  scrollContainer: {
+    flexGrow: 1,
+  },
+  flexibleWhite: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+});
 
 export const loginStyles = StyleSheet.create({
   container: {
@@ -130,12 +214,6 @@ export const loginStyles = StyleSheet.create({
     height: 50,
     backgroundColor: '#fff',
   },
-  flag: {
-    width: 24,
-    height: 24,
-    resizeMode: 'contain',
-    marginRight: 5,
-  },
   countryCode: {
     fontSize: 16,
     marginRight: 10,
@@ -153,6 +231,21 @@ export const loginStyles = StyleSheet.create({
     backgroundColor: '#fff',
     fontSize: 16,
   },
+  continueButton: {
+  width: '100%',
+  height: 50,
+  borderRadius: 8,
+  backgroundColor: '#FF6B00', // Orange background
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginTop: 20,
+},
+continueText: {
+  color: '#fff',
+  fontSize: 16,
+  fontWeight: 'bold',
+},
+
   socialContainer: {
     width: '100%',
     marginTop: 30,
