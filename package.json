@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "react-native-responsive-fontsize": "^0.5.1",
+    "react-native-unistyles": "^3.0.12"
+  }
+}
