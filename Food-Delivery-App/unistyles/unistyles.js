@@ -3,7 +3,7 @@ import { Colors, Fonts } from './Constants';
 import { RFValue } from 'react-native-responsive-fontsize';
 import { Dimensions } from 'react-native';
 
-export const RV = (number: number) => RFValue(number)
+export const RV = (number) => RFValue(number);
 
 export const defaultTheme = {
     colors: Colors,
@@ -34,16 +34,10 @@ export const defaultTheme = {
         sm: 15,
         md: 10,
         xs: 10,
-        lg:12,
-        full: 200
-    }
-} as const;
-
-declare module 'react-native-unistyles' {
-    interface UnistylesThemes {
-        default: typeof defaultTheme;
-    }
-}
+        lg: 12,
+        full: 200,
+    },
+};
 
 UnistylesRegistry
     .addThemes({
