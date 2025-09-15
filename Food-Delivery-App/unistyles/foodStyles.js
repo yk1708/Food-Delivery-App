@@ -63,7 +63,7 @@ export const foodStyles = createStyleSheet(({ device, colors, border }) => ({
         marginTop: 5,
         bottom: -10,
     },
-    addButtonContainer: (isAdded: boolean) => ({
+    addButtonContainer: (isAdded) => ({
         width: 120,
         borderWidth: 0.7,
         borderRadius: 10,

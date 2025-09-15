@@ -1,7 +1,7 @@
 import { createStyleSheet } from "react-native-unistyles";
 
 export const emptyStyles = createStyleSheet(({ colors, device }) => ({
-  container: (isLive = false) => ({
+  container: (isLive) => ({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",

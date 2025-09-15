@@ -16,6 +16,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import BreakerText from "../component/ui/breakerText";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import CustomPopup from "../component/ui/CustomPopup";
+import { recommendedListData } from "../utils/dummyData";
 
 const device = Dimensions.get("window");
 
@@ -41,7 +42,7 @@ export default function LoginScreen({ navigation }) {
         scrollToInput(lastFocusedRef.current);
       }
     });
-
+    
     return () => {
       showSub.remove();
     };
@@ -142,39 +143,40 @@ export default function LoginScreen({ navigation }) {
                 </TouchableOpacity>
               </View>
             </View>
+
             {/* Continue Button */}
-            <TouchableOpacity
-              style={loginStyles.continueButton}
-              onPress={() => {
-                if (!/^\d{10}$/.test(phone)) {
-                  setPopupTitle("Invalid Number");
-                  setPopupMessage(
-                    "Please enter a valid 10-digit phone number."
-                  );
-                  setPopupVisible(true);
-                  return;
-                }
-                if (!/^\d{8}$/.test(password)) {
-                  setPopupTitle("Invalid Password");
-                  setPopupMessage("Password must be exactly 8 digits long.");
-                  setPopupVisible(true);
-                  return;
-                }
-                if (showPassword) {
-                  setPopupTitle("Security Alert");
-                  setPopupMessage(
-                    "Please hide your password before continuing."
-                  );
-                  setPopupVisible(true);
-                  setShowPassword(false); // force hide password
-                  return;
-                }
-                // ✅ If valid → navigate
-                navigation.replace("MainApp");
-              }}
-            >
-              <Text style={loginStyles.continueText}>Continue</Text>
-            </TouchableOpacity>
+<TouchableOpacity
+  style={loginStyles.continueButton}
+  onPress={() => {
+    if (!/^\d{10}$/.test(phone)) {
+      setPopupTitle("Invalid Number");
+      setPopupMessage("Please enter a valid 10-digit phone number.");
+      setPopupVisible(true);
+      return;
+    }
+    if (!/^\d{8}$/.test(password)) {
+      setPopupTitle("Invalid Password");
+      setPopupMessage("Password must be exactly 8 digits long.");
+      setPopupVisible(true);
+      return;
+    }
+    if (showPassword) {
+      setPopupTitle("Security Alert");
+      setPopupMessage("Please hide your password before continuing.");
+      setPopupVisible(true);
+      setShowPassword(false);
+      return;
+    }
+
+    // ✅ Navigate with params
+    navigation.replace("RestaurantDetails", {
+      restaurant: recommendedListData[0], // sample restaurant
+    });
+  }}
+>
+  <Text style={loginStyles.continueText}>Continue</Text>
+</TouchableOpacity>
+
 
             {/* Social Login Buttons */}
             <View style={loginStyles.socialContainer}>
@@ -191,6 +193,7 @@ export default function LoginScreen({ navigation }) {
           {/* Fills remaining space with white */}
           <View style={styles.flexibleWhite} />
         </View>
+        
         {/* 👇 Custom Popup */}
         <CustomPopup
           visible={popupVisible}
@@ -285,7 +288,6 @@ export const loginStyles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
-
   socialContainer: {
     width: "100%",
     marginTop: 30,
