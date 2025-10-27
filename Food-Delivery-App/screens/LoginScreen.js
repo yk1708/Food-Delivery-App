@@ -114,7 +114,7 @@ export default function LoginScreen({ navigation }) {
                     handleFocus(passwordRef);
                   }}
                   blurOnSubmit={false}
-                  maxLength={10} //limit to 10 digits
+                  maxLength={10} 
                 />
               </View>
 
